@@ -1,0 +1,133 @@
+{block headStyles}
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+{/block}
+
+{block content}
+    <main class="flex-1 p-4 md:p-8 lg:p-10 overflow-y-auto no-scrollbar relative w-full flex flex-col items-center">
+        
+        <div class="w-full max-w-5xl">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                <div class="flex items-center gap-4">
+                    <a n:href="Report:default" class="w-10 h-10 rounded-full bg-white/50 border border-white/60 flex items-center justify-center text-slate-500 hover:bg-white hover:text-slate-800 transition shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    </a>
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Report Details</h1>
+                        <p class="text-slate-500 text-sm">Overview of {$invoice->invoice_number}</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <a n:href="download $invoice->id" target="_blank" data-naja-history="off" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-lg shadow-indigo-500/30 flex items-center gap-2 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Download PDF
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white/60 backdrop-blur-xl border border-white/60 rounded-3xl p-8 md:p-12 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-96 h-96 bg-indigo-50 rounded-full blur-3xl -mr-20 -mt-20 opacity-60 pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-12">
+                        
+                        <div>
+                            <div class="mb-6">
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Billed To</p>
+                                <h2 class="text-2xl font-bold text-slate-800">{$invoice->ref('client', 'client_id')->name}</h2>
+                                {if $invoice->ref('client', 'client_id')->ico || $invoice->ref('client', 'client_id')->dic}
+                                    <div class="mt-2 text-sm text-slate-500 space-y-1">
+                                        {if $invoice->ref('client', 'client_id')->ico}<p>ICO: {$invoice->ref('client', 'client_id')->ico}</p>{/if}
+                                        {if $invoice->ref('client', 'client_id')->dic}<p>DIC: {$invoice->ref('client', 'client_id')->dic}</p>{/if}
+                                    </div>
+                                {/if}
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-white/80 p-4 rounded-2xl border border-slate-100">
+                                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide">Generated On</p>
+                                    <p class="text-sm font-bold text-slate-800 mt-1">{$invoice->created_at|date:'F j, Y'}</p>
+                                </div>
+                                <div class="bg-white/80 p-4 rounded-2xl border border-slate-100">
+                                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide">Billing Period</p>
+                                    <p class="text-sm font-bold text-slate-800 mt-1">{$invoice->start_date|date:'M j'} - {$invoice->end_date|date:'M j, Y'}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 text-white rounded-3xl p-8 flex flex-col justify-center shadow-lg shadow-slate-900/20 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-5 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2"></div>
+                            
+                            <p class="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-2">Total Amount Due</p>
+                            <h3 class="text-5xl font-bold text-white mb-6">${$invoice->total_amount|number:2}</h3>
+                            
+                            <div class="flex justify-between items-end border-t border-slate-700/50 pt-4">
+                                <div>
+                                    <p class="text-xs text-slate-400 mb-1">Total Hours Billed</p>
+                                    <p class="text-lg font-semibold text-white">{$invoice->total_hours}h</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-slate-400 mb-1">Calculated Hourly Rate</p>
+                                    <p class="text-lg font-semibold text-emerald-400">${$invoice->hourly_rate|number:2}</p>
+                                </div>
+                            </div>
+
+                            {if $invoice->is_fixed_payment}
+                                <div class="mt-4 bg-indigo-500/20 border border-indigo-500/30 text-indigo-200 text-xs font-semibold px-3 py-1.5 rounded-lg inline-flex items-center gap-2 w-fit">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                    Fixed Payment Applied
+                                </div>
+                            {/if}
+                        </div>
+
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-4 border-b border-slate-200 pb-3">Work Log Breakdown</h3>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-slate-400 text-xs uppercase tracking-wider border-b border-slate-100">
+                                        <th class="py-3 font-semibold w-32">Date</th>
+                                        <th class="py-3 font-semibold">Description</th>
+                                        <th class="py-3 font-semibold text-right w-24">Duration</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100/50 text-sm">
+                                    {if count($logs) === 0}
+                                        <tr>
+                                            <td colspan="3" class="py-6 text-center text-slate-500 italic">No work logs found for this period.</td>
+                                        </tr>
+                                    {else}
+                                        {foreach $logs as $log}
+                                            <tr class="hover:bg-white/50 transition">
+                                                <td class="py-4 text-slate-500 font-medium">{$log->start_time|date:'M j, Y'}</td>
+                                                <td class="py-4 text-slate-700">{$log->description}</td>
+                                                <td class="py-4 text-slate-900 font-bold text-right">
+                                                    {var $diff = $log->start_time->diff($log->end_time)}
+                                                    {if $diff->h > 0}{$diff->h}h {/if}{$diff->i}m
+                                                </td>
+                                            </tr>
+                                        {/foreach}
+                                    {/if}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="border-t-2 border-slate-200">
+                                        <td colspan="2" class="py-4 text-right font-bold text-slate-500 uppercase text-xs tracking-wider">Total Time</td>
+                                        <td class="py-4 text-right font-bold text-slate-900 text-base">{$invoice->total_hours}h</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+{/block}

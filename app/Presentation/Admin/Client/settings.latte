@@ -1,0 +1,199 @@
+{block headStyles}
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Toggle Switch CSS */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #4f46e5;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4f46e5;
+        }
+        /* Visual state for disabled inputs */
+        .input-disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            background-color: #f3f4f6;
+        }
+    </style>
+{/block}
+
+{block content}
+    <main class="flex-1 p-10 overflow-y-auto no-scrollbar flex flex-col items-center justify-center">
+        
+        <div class="w-full max-w-4xl">
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-4">
+                    <a n:href="Client:edit id => $clientData->id" class="w-10 h-10 rounded-full bg-white/50 border border-white/60 flex items-center justify-center text-slate-500 hover:bg-white hover:text-slate-800 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    </a>
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-800">Client Settings</h1>
+                        <p class="text-slate-500">Configuration for <span class="font-bold text-slate-700">{$clientData->name}</span></p>
+                    </div>
+                </div>
+                
+                <div class="bg-indigo-50 text-indigo-700 px-4 py-2 rounded-xl text-sm font-bold border border-indigo-100 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Advanced Config
+                </div>
+            </div>
+
+            <div class="bg-white/40 backdrop-blur-xl border border-white/60 rounded-3xl p-8 shadow-sm">
+                {* Add ID to form for JS targeting *}
+                {form clientSettingForm, class => "space-y-8", id => "settingsForm"}
+                    
+                    <div class="pb-6 border-b border-slate-200/50">
+                        <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg></span>
+                            Business Identity
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            
+                            <div class="bg-white/60 p-4 rounded-xl border border-white/50 relative">
+                                <div class="flex items-center justify-between mb-3">
+                                    <label class="text-sm font-bold text-slate-700">Company ID (ICO)</label>
+                                    
+                                    <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                                        <input type="checkbox" n:name="has_ico" id="toggle-ico" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 transition-all duration-300"/>
+                                        <label for="toggle-ico" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 cursor-pointer"></label>
+                                    </div>
+                                </div>
+                                <input type="text" n:name="ico" id="input-ico" class="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition" placeholder="12345678">
+                                
+                                <p id="error-ico" class="text-xs text-red-500 font-semibold mt-2 hidden flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    ICO is required when enabled.
+                                </p>
+                            </div>
+
+                            <div class="bg-white/60 p-4 rounded-xl border border-white/50 relative">
+                                <div class="flex items-center justify-between mb-3">
+                                    <label class="text-sm font-bold text-slate-700">Tax ID (DIC)</label>
+                                    
+                                    <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                                        <input type="checkbox" n:name="has_dic" id="toggle-dic" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 transition-all duration-300"/>
+                                        <label for="toggle-dic" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 cursor-pointer"></label>
+                                    </div>
+                                </div>
+                                <input type="text" n:name="dic" id="input-dic" class="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition" placeholder="CZ1234567890">
+                                
+                                <p id="error-dic" class="text-xs text-red-500 font-semibold mt-2 hidden flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    DIC is required when enabled.
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg></span>
+                            Emergency Protocol
+                        </h2>
+                        
+                        <div class="bg-white/60 p-4 rounded-xl border border-white/50 flex flex-col md:flex-row gap-6 items-start md:items-center">
+                            <div class="flex items-center gap-4 flex-1">
+                                <div class="relative inline-block w-10 align-middle select-none transition duration-200 ease-in">
+                                    <input type="checkbox" n:name="include_in_emergencies" id="toggle-emergency" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 transition-all duration-300"/>
+                                    <label for="toggle-emergency" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 cursor-pointer"></label>
+                                </div>
+                                <div>
+                                    <label for="toggle-emergency" class="block text-sm font-bold text-slate-800 cursor-pointer">Include in Emergencies</label>
+                                    <p class="text-xs text-slate-500">Client will receive automated emergency alerts</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 flex gap-4">
+                        <a n:href="Client:default" class="flex-1 py-3 bg-white border border-slate-200 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 transition shadow-sm text-center">
+                            Cancel
+                        </a>
+                        <button type="submit" n:name="save" class="flex-1 py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-500/20">
+                            Save Changes
+                        </button>
+                    </div>
+
+                {/form}
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('settingsForm');
+            
+            const toggles = [
+                { check: 'toggle-ico', input: 'input-ico', error: 'error-ico' },
+                { check: 'toggle-dic', input: 'input-dic', error: 'error-dic' }
+            ];
+
+            // 1. Visual State Update (Greying out)
+            function updateVisualState(id, targetId) {
+                const checkbox = document.getElementById(id);
+                const input = document.getElementById(targetId);
+                const errorMsg = document.getElementById(toggles.find(t => t.check === id).error);
+
+                if(checkbox && input) {
+                    if(!checkbox.checked) {
+                        input.classList.add('input-disabled');
+                        // Also hide error if disabled
+                        if(errorMsg) errorMsg.classList.add('hidden');
+                    } else {
+                        input.classList.remove('input-disabled');
+                    }
+                }
+            }
+
+            // Initialize Visual State
+            toggles.forEach(t => {
+                const checkbox = document.getElementById(t.check);
+                if(checkbox) {
+                    updateVisualState(t.check, t.input);
+                    checkbox.addEventListener('change', () => updateVisualState(t.check, t.input));
+                }
+            });
+
+            // 2. Form Submission Interception (Validation)
+            form.addEventListener('submit', function(e) {
+                let isValid = true;
+
+                toggles.forEach(t => {
+                    const checkbox = document.getElementById(t.check);
+                    const input = document.getElementById(t.input);
+                    const errorMsg = document.getElementById(t.error);
+
+                    if (checkbox && checkbox.checked) {
+                        // Check if input is empty/whitespace
+                        if (!input.value.trim()) {
+                            isValid = false;
+                            
+                            // Show error message
+                            if (errorMsg) errorMsg.classList.remove('hidden');
+                            
+                            // Visual shake/highlight effect
+                            input.classList.add('ring-2', 'ring-red-500', 'bg-red-50');
+                            setTimeout(() => {
+                                input.classList.remove('ring-2', 'ring-red-500', 'bg-red-50');
+                            }, 2000);
+                        } else {
+                            if (errorMsg) errorMsg.classList.add('hidden');
+                        }
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault(); // STOP submission
+                    // Optional: Scroll to top or alert user
+                    // alert("Please fill in the required fields."); 
+                }
+            });
+        });
+    </script>
+{/block}

@@ -1,0 +1,115 @@
+{block headStyles}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Custom Flatpickr Overrides for Tailwind Feel */
+        .flatpickr-calendar {
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border-radius: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            font-family: 'Inter', sans-serif;
+        }
+        .flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange, .flatpickr-day.selected.inRange, .flatpickr-day.startRange.inRange, .flatpickr-day.endRange.inRange, .flatpickr-day:hover, .flatpickr-day.prevMonthDay:hover, .flatpickr-day.nextMonthDay:hover, .flatpickr-day:focus, .flatpickr-day.prevMonthDay:focus, .flatpickr-day.nextMonthDay:focus {
+            background: #4f46e5 !important; /* Indigo 600 */
+            border-color: #4f46e5 !important;
+        }
+        .flatpickr-time input:hover, .flatpickr-time .flatpickr-am-pm:hover, .flatpickr-time input:focus, .flatpickr-time .flatpickr-am-pm:focus {
+            background: #f3f4f6;
+        }
+    </style>
+{/block}
+
+{block content}
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <main class="flex-1 p-4 md:p-10 overflow-y-auto no-scrollbar flex flex-col items-center justify-center w-full">
+        
+        <div class="w-full max-w-3xl">
+            <div class="flex items-center gap-4 mb-8">
+                <a n:href="Work:default" class="w-10 h-10 rounded-full bg-white/50 border border-white/60 flex items-center justify-center text-slate-500 hover:bg-white hover:text-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                </a>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-slate-800">{$isEdit ? 'Edit Work Log' : 'Log New Work'}</h1>
+                    <p class="text-slate-500 text-sm">{$isEdit ? 'Update time or description.' : 'Record time spent on a client project.'}</p>
+                </div>
+            </div>
+
+            <div class="bg-white/40 backdrop-blur-xl border border-white/60 rounded-3xl p-6 md:p-8 shadow-sm">
+                {form workForm, class => "space-y-6"}
+                    
+                    <div class="space-y-2">
+                        <label class="text-xs font-semibold text-slate-500 uppercase tracking-wide ml-1">Client</label>
+                        <div class="relative">
+                            <select n:name="client_id" class="w-full px-4 py-3 bg-white/80 border border-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:bg-white transition appearance-none text-slate-700"></select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wide ml-1">Start Time</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-500 transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                </div>
+                                <input n:name="start_time" id="start_time_picker" class="w-full pl-10 pr-4 py-3 bg-white/80 border border-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:bg-white transition text-slate-700 cursor-pointer placeholder-slate-400" placeholder="Select date & time...">
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wide ml-1">End Time</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-500 transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                                <input n:name="end_time" id="end_time_picker" class="w-full pl-10 pr-4 py-3 bg-white/80 border border-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:bg-white transition text-slate-700 cursor-pointer placeholder-slate-400" placeholder="Select date & time...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-semibold text-slate-500 uppercase tracking-wide ml-1">Work Description</label>
+                        <textarea n:name="description" rows="4" class="w-full px-4 py-3 bg-white/80 border border-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:bg-white transition placeholder-slate-400 resize-none" placeholder="What did you work on?"></textarea>
+                    </div>
+
+                    <div class="pt-6 flex gap-4">
+                        <a n:href="Work:default" type="button" class="flex-1 py-3 bg-white border border-slate-200 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 transition shadow-sm text-center">
+                            Cancel
+                        </a>
+                        <button type="submit" n:name="send" class="flex-1 py-3 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800 transition shadow-lg shadow-slate-900/20">
+                            {$isEdit ? 'Update Log' : 'Save Log'}
+                        </button>
+                    </div>
+
+                {/form}
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const commonConfig = {
+                enableTime: true,
+                dateFormat: "Y-m-d\\TH:i", // HTML5 datetime-local compatible format sent to the server
+                altInput: true,             // Show a pretty human-readable string to the user
+                altFormat: "F j, Y at h:i K", // e.g., October 25, 2024 at 03:00 PM
+                time_24hr: true,
+                disableMobile: "true"       // Uses native device picker on phones for better UX
+            };
+
+            flatpickr("#start_time_picker", commonConfig);
+            flatpickr("#end_time_picker", commonConfig);
+        });
+    </script>
+{/block}

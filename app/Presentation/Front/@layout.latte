@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{ifset title}{include title|stripHtml} | {/ifset}My Workspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {ifset headStyles}{include headStyles}{/ifset}
+    <style>
+        .flash-hide { transform: translateY(-120%); }
+        .flash-show { transform: translateY(0); }
+        /* Smooth sidebar transition */
+        #sidebar { transition: transform 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-indigo-50/30 text-slate-800 h-screen flex flex-col lg:flex-row overflow-hidden relative">
+
+    <div id="flash-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-md pointer-events-none">
+        {foreach $flashes as $flash}
+            <div class="flash-message flash-hide transition-transform duration-500 ease-in-out mb-3 p-4 rounded-xl shadow-2xl border flex items-center gap-3 pointer-events-auto
+                 {$flash->type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'}">
+                {if $flash->type === 'success'}
+                    <svg class="w-5 h-5 text-emerald-500 min-w-[20px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                {else}
+                    <svg class="w-5 h-5 text-red-500 min-w-[20px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                {/if}
+                <span class="text-sm font-medium">{$flash->message}</span>
+            </div>
+        {/foreach}
+    </div>
+
+    <div class="lg:hidden bg-white/80 backdrop-blur-md border-b border-white px-4 py-3 flex justify-between items-center z-20">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/30">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            </div>
+            <span class="text-lg font-bold tracking-tight">Workspace</span>
+        </div>
+        <button id="mobile-menu-btn" class="p-2 text-slate-500 hover:bg-slate-100 rounded-lg">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+        </button>
+    </div>
+
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-sm transition-opacity opacity-0"></div>
+
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white/80 lg:bg-white/60 backdrop-blur-xl border-r border-white/60 flex flex-col justify-between p-6 h-full shadow-2xl lg:shadow-xl transform -translate-x-full lg:translate-x-0 lg:static">
+        
+        <div>
+            <div class="hidden lg:flex items-center gap-3 mb-10 text-slate-800">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/30">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <span class="text-xl font-bold tracking-tight">Workspace</span>
+            </div>
+
+            <div class="lg:hidden flex justify-end mb-4">
+                <button id="close-sidebar-btn" class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <nav class="space-y-2">
+                <a n:href="Dashboard:default" class="flex items-center gap-3 px-4 py-3 
+                    {if $active === 'dashboard'}
+                        bg-indigo-50 text-indigo-700 rounded-xl shadow-sm font-semibold ring-1 ring-indigo-100
+                    {else}
+                        text-slate-500 hover:text-slate-900 hover:bg-white/50 rounded-xl transition
+                    {/if}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    Overview
+                </a>
+                
+                <a n:href="Client:default" class="flex items-center gap-3 px-4 py-3 
+                    {if $active === 'clients'}
+                        bg-indigo-50 text-indigo-700 rounded-xl shadow-sm font-semibold ring-1 ring-indigo-100
+                    {else}
+                        text-slate-500 hover:text-slate-900 hover:bg-white/50 rounded-xl transition
+                    {/if}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    My Clients
+                </a>
+
+                <a n:href="Work:default" class="flex items-center gap-3 px-4 py-3 
+                    {if $active === 'work'}
+                        bg-indigo-50 text-indigo-700 rounded-xl shadow-sm font-semibold ring-1 ring-indigo-100
+                    {else}
+                        text-slate-500 hover:text-slate-900 hover:bg-white/50 rounded-xl transition
+                    {/if}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Work Logs
+                </a>
+
+                <a n:href="Profile:settings" class="flex items-center gap-3 px-4 py-3 
+                    {if $active === 'settings'}
+                        bg-indigo-50 text-indigo-700 rounded-xl shadow-sm font-semibold ring-1 ring-indigo-100
+                    {else}
+                        text-slate-500 hover:text-slate-900 hover:bg-white/50 rounded-xl transition
+                    {/if}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Settings
+                </a>
+            </nav>
+        </div>
+
+        <div class="mt-auto">
+            <div class="flex items-center gap-3 mb-4 bg-white/50 p-3 rounded-2xl border border-white">
+                <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold border-2 border-white shadow-sm shrink-0">
+                    {$user->getIdentity()->username|substr:0,2|upper}
+                </div>
+                <div class="overflow-hidden">
+                    <p class="text-sm font-bold text-slate-900 truncate" title="{$user->getIdentity()->username}">
+                        {$user->getIdentity()->username}
+                    </p>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Standard User</p>
+                </div>
+            </div>
+            
+            <a n:href=":Front:Sign:out" class="w-full bg-white border border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-100 hover:bg-red-50 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                Sign Out
+            </a>
+        </div>
+    </aside>
+
+    {include content}
+
+    <script n:syntax=off>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Flash Messages Logic
+            const flashes = document.querySelectorAll('.flash-message');
+            flashes.forEach((flash, index) => {
+                setTimeout(() => {
+                    flash.classList.remove('flash-hide');
+                    flash.classList.add('flash-show');
+                }, 100 + (index * 200));
+
+                setTimeout(() => {
+                    flash.classList.remove('flash-show');
+                    flash.classList.add('flash-hide');
+                    setTimeout(() => flash.remove(), 500);
+                }, 4000);
+            });
+
+            // Mobile Menu Logic
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const closeBtn = document.getElementById('close-sidebar-btn');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+
+            function toggleMenu() {
+                const isClosed = sidebar.classList.contains('-translate-x-full');
+                if (isClosed) {
+                    // Open
+                    sidebar.classList.remove('-translate-x-full');
+                    overlay.classList.remove('hidden');
+                    // Small delay to allow display:block to apply before opacity transition
+                    setTimeout(() => overlay.classList.remove('opacity-0'), 10); 
+                } else {
+                    // Close
+                    sidebar.classList.add('-translate-x-full');
+                    overlay.classList.add('opacity-0');
+                    setTimeout(() => overlay.classList.add('hidden'), 300);
+                }
+            }
+
+            menuBtn.addEventListener('click', toggleMenu);
+            closeBtn.addEventListener('click', toggleMenu);
+            overlay.addEventListener('click', toggleMenu);
+        });
+    </script>
+</body>
+</html>

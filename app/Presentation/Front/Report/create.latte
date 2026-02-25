@@ -1,0 +1,178 @@
+{block headStyles}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .flatpickr-calendar { border-radius: 1rem; font-family: 'Inter', sans-serif; }
+    </style>
+{/block}
+
+{block content}
+    <script src="https://unpkg.com/naja@2/dist/Naja.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <main class="flex-1 p-4 md:p-8 lg:p-10 overflow-y-auto no-scrollbar w-full">
+        <div class="flex items-center gap-4 mb-8">
+            <a n:href="Report:default" class="w-10 h-10 rounded-full bg-white/50 border border-white/60 flex items-center justify-center text-slate-500 hover:bg-white hover:text-slate-800 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            </a>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Generate Report</h1>
+                <p class="text-slate-500 text-sm">Select filters to preview and create an invoice</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div class="col-span-1 lg:col-span-5 bg-white/40 backdrop-blur-xl border border-white/60 rounded-3xl p-6 md:p-8 shadow-sm h-fit">
+                <h2 class="text-lg font-semibold text-slate-800 mb-6">Report Parameters</h2>
+                
+                {form reportForm, id => "reportForm"}
+                    <div class="space-y-6">
+                        
+                        <div class="space-y-2">
+                            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wide ml-1">Select Client</label>
+                            <div class="relative">
+                                <select n:name="client_id" id="client_select" class="preview-trigger w-full px-4 py-3 bg-white/80 border border-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition appearance-none text-slate-700"></select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label class="text-xs font-semibold text-slate-500 uppercase tracking-wide ml-1">Start Date</label>
+                                <input n:name="start_date" id="start_date" class="preview-trigger w-full px-4 py-3 bg-white/80 border border-white/50 rounded-xl text-sm focus:outline-none text-slate-700 cursor-pointer" placeholder="YYYY-MM-DD">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-semibold text-slate-500 uppercase tracking-wide ml-1">End Date</label>
+                                <input n:name="end_date" id="end_date" class="preview-trigger w-full px-4 py-3 bg-white/80 border border-white/50 rounded-xl text-sm focus:outline-none text-slate-700 cursor-pointer" placeholder="YYYY-MM-DD">
+                            </div>
+                        </div>
+
+                        {if isset($form['use_fixed_payment'])}
+                            <div class="bg-indigo-50/50 border border-indigo-100 p-4 rounded-xl flex items-start gap-3">
+                                <input type="checkbox" n:name="use_fixed_payment" id="fixed_toggle" class="preview-trigger mt-1 w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                                <div>
+                                    <label for="fixed_toggle" class="text-sm font-bold text-indigo-900 cursor-pointer">Apply Fixed Payment</label>
+                                    <p class="text-xs text-indigo-700 mt-0.5">Disregards hourly rate and bills a flat fee of ${$userSettings->fixed_payment|number:2}.</p>
+                                </div>
+                            </div>
+                        {/if}
+
+                        <div class="pt-4">
+                            <button n:name="generate" class="w-full py-3.5 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                Create & Download Invoice
+                            </button>
+                        </div>
+                    </div>
+                {/form}
+            </div>
+
+            <div class="col-span-1 lg:col-span-7">
+                {snippet previewSnippet}
+                    {if $previewData}
+                        <div class="bg-white border border-slate-200 rounded-3xl p-8 shadow-xl relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full blur-3xl -mr-20 -mt-20 opacity-50 pointer-events-none"></div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex justify-between items-start mb-8">
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Preview</p>
+                                        <h2 class="text-2xl font-bold text-slate-800">{$previewData['client']->name}</h2>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-4xl font-bold text-slate-900">${$previewData['totalAmount']|number:2}</p>
+                                        <p class="text-sm text-slate-500 mt-1">Total Amount Due</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4 mb-8">
+                                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                        <p class="text-xs text-slate-500 font-semibold uppercase tracking-wide">Total Hours</p>
+                                        <p class="text-xl font-bold text-slate-800 mt-1">{$previewData['totalHours']}h</p>
+                                    </div>
+                                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                        <p class="text-xs text-slate-500 font-semibold uppercase tracking-wide">Calculated Hourly Rate</p>
+                                        <p class="text-xl font-bold text-slate-800 mt-1">${$previewData['hourlyRate']|number:2}</p>
+                                    </div>
+                                </div>
+
+                                <h3 class="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">Included Work Logs</h3>
+                                
+                                <div class="space-y-3 max-h-64 overflow-y-auto pr-2 no-scrollbar">
+                                    {if count($previewData['logs']) === 0}
+                                        <p class="text-sm text-slate-500 italic text-center py-4">No work logged for this period.</p>
+                                    {else}
+                                        {foreach $previewData['logs'] as $log}
+                                            <div class="flex items-start justify-between text-sm group">
+                                                <div class="flex gap-4">
+                                                    <span class="text-slate-400 font-mono text-xs mt-0.5">{$log->start_time|date:'M j'}</span>
+                                                    <span class="text-slate-700">{$log->description|truncate:60}</span>
+                                                </div>
+                                                <span class="text-slate-900 font-semibold whitespace-nowrap">
+                                                    {var $diff = $log->start_time->diff($log->end_time)}
+                                                    {if $diff->h > 0}{$diff->h}h {/if}{$diff->i}m
+                                                </span>
+                                            </div>
+                                        {/foreach}
+                                    {/if}
+                                </div>
+                            </div>
+                        </div>
+                    {else}
+                        <div class="h-full min-h-[400px] flex items-center justify-center bg-white/30 backdrop-blur-sm border border-dashed border-slate-300 rounded-3xl p-8 text-center text-slate-500">
+                            <div>
+                                <svg class="w-12 h-12 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                <p class="font-medium text-slate-600">No Preview Available</p>
+                                <p class="text-sm mt-1">Select a client and date range to see the preview here.</p>
+                            </div>
+                        </div>
+                    {/if}
+                {/snippet}
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            naja.initialize();
+
+            // Initialize Date Pickers
+            const dateConfig = { dateFormat: "Y-m-d", disableMobile: "true" };
+            flatpickr("#start_date", dateConfig);
+            flatpickr("#end_date", dateConfig);
+
+            // Live Preview Logic
+            const triggers = document.querySelectorAll('.preview-trigger');
+            
+            function triggerPreview() {
+                const client = document.getElementById('client_select').value;
+                const start = document.getElementById('start_date').value;
+                const end = document.getElementById('end_date').value;
+                const fixed = document.getElementById('fixed_toggle');
+                const isFixed = fixed ? (fixed.checked ? 1 : 0) : 0;
+
+                if (client && start && end) {
+                    // Send AJAX request to Nette Signal
+                    naja.makeRequest('GET', {link calculatePreview!}, {
+                        clientId: client,
+                        startDate: start,
+                        endDate: end,
+                        useFixed: isFixed
+                    }, { history: false });
+                }
+            }
+
+            // Attach listener to all inputs
+            triggers.forEach(trigger => {
+                trigger.addEventListener('change', triggerPreview);
+            });
+        });
+    </script>
+{/block}

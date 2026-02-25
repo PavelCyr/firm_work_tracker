@@ -1,0 +1,214 @@
+{block headStyles}
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Toggle Switch CSS */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #4f46e5;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4f46e5;
+        }
+        .input-disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            background-color: #f3f4f6;
+        }
+    </style>
+{/block}
+
+{block content}
+    <main class="flex-1 p-4 md:p-10 overflow-y-auto no-scrollbar flex flex-col items-center justify-center w-full">
+        
+        <div class="w-full max-w-4xl">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-slate-800">My Settings</h1>
+                        <p class="text-slate-500 text-sm">Manage your personal configuration</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/40 backdrop-blur-xl border border-white/60 rounded-3xl p-6 md:p-8 shadow-sm">
+                {form settingsForm, class => "space-y-8", id => "settingsForm"}
+                    
+                    <div class="pb-6 border-b border-slate-200/50">
+                        <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg></span>
+                            Business Identity
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-white/60 p-4 rounded-xl border border-white/50 relative">
+                                <div class="flex items-center justify-between mb-3">
+                                    <label class="text-sm font-bold text-slate-700">Company ID (ICO)</label>
+                                    <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                                        <input type="checkbox" n:name="has_ico" id="toggle-ico" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 transition-all duration-300"/>
+                                        <label for="toggle-ico" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 cursor-pointer"></label>
+                                    </div>
+                                </div>
+                                <input type="text" n:name="ico" id="input-ico" class="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition" placeholder="12345678">
+                                <p id="error-ico" class="text-xs text-red-500 font-semibold mt-2 hidden flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    ICO is required.
+                                </p>
+                            </div>
+
+                            <div class="bg-white/60 p-4 rounded-xl border border-white/50 relative">
+                                <div class="flex items-center justify-between mb-3">
+                                    <label class="text-sm font-bold text-slate-700">Tax ID (DIC)</label>
+                                    <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                                        <input type="checkbox" n:name="has_dic" id="toggle-dic" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 transition-all duration-300"/>
+                                        <label for="toggle-dic" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 cursor-pointer"></label>
+                                    </div>
+                                </div>
+                                <input type="text" n:name="dic" id="input-dic" class="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition" placeholder="CZ1234567890">
+                                <p id="error-dic" class="text-xs text-red-500 font-semibold mt-2 hidden flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    DIC is required.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pb-6 border-b border-slate-200/50">
+                        <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></span>
+                            Payments
+                        </h2>
+                        
+                        <div class="bg-white/60 p-4 rounded-xl border border-white/50">
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="relative inline-block w-10 align-middle select-none transition duration-200 ease-in">
+                                    <input type="checkbox" n:name="has_fixed_payment" id="toggle-payment" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 transition-all duration-300"/>
+                                    <label for="toggle-payment" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 cursor-pointer"></label>
+                                </div>
+                                <div>
+                                    <label for="toggle-payment" class="block text-sm font-bold text-slate-800 cursor-pointer">Fixed Payment Mode</label>
+                                    <p class="text-xs text-slate-500">Enable flat-rate monthly billing</p>
+                                </div>
+                            </div>
+                            
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+                                <input type="number" n:name="fixed_payment" id="input-payment" class="w-full pl-8 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition" placeholder="50000">
+                            </div>
+                            <p id="error-payment" class="text-xs text-red-500 font-semibold mt-2 hidden flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Payment amount is required.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg></span>
+                            Automation
+                        </h2>
+                        
+                        <div class="bg-white/60 p-4 rounded-xl border border-white/50 flex flex-col md:flex-row gap-6 items-start md:items-center">
+                            <div class="flex items-center gap-4 flex-1">
+                                <div class="relative inline-block w-10 align-middle select-none transition duration-200 ease-in">
+                                    <input type="checkbox" n:name="auto_emergency" id="toggle-emergency" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 transition-all duration-300"/>
+                                    <label for="toggle-emergency" class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 cursor-pointer"></label>
+                                </div>
+                                <div>
+                                    <label for="toggle-emergency" class="block text-sm font-bold text-slate-800 cursor-pointer">Auto Emergency</label>
+                                    <p class="text-xs text-slate-500">Trigger alerts automatically</p>
+                                </div>
+                            </div>
+                            
+                            <div class="w-full md:w-48">
+                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Threshold</label>
+                                <div class="flex items-center bg-white border border-slate-200 rounded-lg overflow-hidden">
+                                    <input type="number" n:name="auto_emergency_threshold" id="input-emergency" class="w-full px-3 py-2 text-sm focus:outline-none text-center" placeholder="30">
+                                    <span class="bg-slate-50 text-slate-500 px-3 py-2 text-xs font-bold border-l border-slate-200">min</span>
+                                </div>
+                                <p id="error-emergency" class="text-xs text-red-500 font-semibold mt-1 hidden flex items-center justify-center gap-1">
+                                    Required
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 flex gap-4">
+                        <button n:name="save" class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-500/20">
+                            Save Changes
+                        </button>
+                    </div>
+
+                {/form}
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('settingsForm');
+            
+            const toggles = [
+                { check: 'toggle-ico', input: 'input-ico', error: 'error-ico' },
+                { check: 'toggle-dic', input: 'input-dic', error: 'error-dic' },
+                { check: 'toggle-payment', input: 'input-payment', error: 'error-payment' },
+                { check: 'toggle-emergency', input: 'input-emergency', error: 'error-emergency' },
+            ];
+
+            function updateState(id, targetId, errorId) {
+                const checkbox = document.getElementById(id);
+                const input = document.getElementById(targetId);
+                const error = document.getElementById(errorId);
+                
+                if(checkbox && input) {
+                    if(!checkbox.checked) {
+                        input.classList.add('input-disabled');
+                        if(error) error.classList.add('hidden');
+                    } else {
+                        input.classList.remove('input-disabled');
+                    }
+                }
+            }
+
+            toggles.forEach(t => {
+                const checkbox = document.getElementById(t.check);
+                if(checkbox) {
+                    updateState(t.check, t.input, t.error);
+                    checkbox.addEventListener('change', () => updateState(t.check, t.input, t.error));
+                }
+            });
+
+            form.addEventListener('submit', function(e) {
+                let isValid = true;
+
+                toggles.forEach(t => {
+                    const checkbox = document.getElementById(t.check);
+                    const input = document.getElementById(t.input);
+                    const errorMsg = document.getElementById(t.error);
+
+                    if (checkbox && checkbox.checked) {
+                        if (!input.value.trim()) {
+                            isValid = false;
+                            if (errorMsg) errorMsg.classList.remove('hidden');
+                            input.classList.add('ring-2', 'ring-red-500', 'bg-red-50');
+                            setTimeout(() => {
+                                input.classList.remove('ring-2', 'ring-red-500', 'bg-red-50');
+                            }, 2000);
+                        } else {
+                            if (errorMsg) errorMsg.classList.add('hidden');
+                        }
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+{/block}

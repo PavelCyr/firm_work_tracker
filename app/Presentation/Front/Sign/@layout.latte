@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<title>{ifset title}{include title|stripHtml} | {/ifset}My App</title>
+
+	<script src="https://cdn.tailwindcss.com"></script>
+
+	<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+	<style>
+		:root { font-family: 'Inter', sans-serif; }
+	</style>
+
+	{block head}{/block}
+</head>
+
+<body class="bg-gray-50 font-sans antialiased text-gray-900">
+
+	<div n:if="$flashes" class="max-w-md mx-auto mt-4 px-4">
+		<div n:foreach="$flashes as $flash"
+			n:class="
+				'rounded-md p-4 mb-4 text-sm font-medium border-l-4 shadow-sm',
+				$flash->type === 'error' ? 'bg-red-50 text-red-700 border-red-500',
+				$flash->type === 'success' ? 'bg-green-50 text-green-700 border-green-500',
+				$flash->type === 'info' ? 'bg-blue-50 text-blue-700 border-blue-500',
+				$flash->type === 'warning' ? 'bg-yellow-50 text-yellow-700 border-yellow-500'
+			">
+			{$flash->message}
+		</div>
+	</div>
+
+	<main>
+		{include content}
+	</main>
+
+	{block scripts}
+		<script src="https://unpkg.com/nette-forms@3/src/assets/netteForms.min.js"></script>
+	{/block}
+</body>
+</html>
